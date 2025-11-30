@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FinTrust — Savings Dashboard</title>
+  <style>
+    :root{
+      --bg:#eaf6ee;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --accent:#0b6b2e; /* deep forest green */
+      --accent-2:#085522;
+      --glass: rgba(11,107,46,0.06);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:linear-gradient(180deg,var(--bg),#e1f3e6 60%);
+      color:#07251a;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:24px;
+      display:flex;
+      justify-content:center;
+      font-size:14px;
+    }
+
+    .container{
+      width:1100px;
+      max-width:100%;
+      display:grid;
+      grid-template-columns:260px 1fr;
+      gap:20px;
+      align-items:start;
+    }
+
+    /* Sidebar */
+    .sidebar{
+      background:var(--card);
+      border-radius:12px;
+      padding:20px;
+      box-shadow:0 6px 20px rgba(9,30,66,0.06);
+      height:fit-content;
+    }
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      margin-bottom:16px;
+    }
+    .logo-mark{
+      width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px;
+      box-shadow:0 4px 12px rgba(11,107,46,0.14);
+    }
+    .brand h3{margin:0;font-size:15px}
+    .brand p{margin:0;color:var(--muted);font-size:12px}
+
+    .nav{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+    .nav a{
+      display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:#07251a;text-decoration:none;
+      transition:background .15s, transform .06s;
+    }
+    .nav a:hover{background:var(--glass);transform:translateY(-1px)}
+
+    .small-muted{color:var(--muted);font-size:12px;margin-top:14px}
+
+    /* Main area */
+    .main{
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+    }
+
+    .top-row{
+      display:flex;
+      gap:18px;
+      align-items:center;
+    }
+
+    .card{
+      background:var(--card);
+      border-radius:12px;
+      padding:18px;
+      box-shadow:0 6px 20px rgba(9,30,66,0.05);
+    }
+
+    .summary{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:18px;
+      min-width:0;
+    }
+
+    .balance{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .label{color:var(--muted);font-size:13px}
+    .amount{font-size:28px;font-weight:700}
+    .growth{color:#0f5132;background:#e6f7ea;padding:6px 8px;border-radius:999px;font-size:13px;display:inline-block}
+
+    .actions{display:flex;gap:8px}
+    .btn{
+      border:0;padding:8px 12px;border-radius:8px;font-weight:600;background:var(--accent);color:#fff;cursor:pointer;
+      box-shadow:0 6px 12px rgba(11,107,46,0.12);
+    }
+    .btn.secondary{background:transparent;color:var(--accent);border:1px solid rgba(11,107,46,0.12);box-shadow:none}
+
+    .chart{
+      width:320px;height:90px;background:linear-gradient(180deg,#fff, #f7fffa);
+      border-radius:10px;padding:12px;display:flex;flex-direction:column;justify-content:center;
+    }
+    .sparkline{height:56px;width:100%}
+
+    .grid{
+      display:grid;
+      grid-template-columns:1fr 360px;
+      gap:18px;
+    }
+
+    .list{display:flex;flex-direction:column;gap:8px}
+    .acct-card{padding:12px;border-radius:10px;background:linear-gradient(180deg,#fff,#fbfff8);display:flex;justify-content:space-between;align-items:center}
+
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{padding:10px;text-align:left;border-bottom:1px solid #eef8f0}
+    th{color:var(--muted);font-weight:600;font-size:12px}
+
+    .muted{color:var(--muted)}
+    .pos{color:#0f5132}
+    .neg{color:#7f1d1d}
+
+    @media (max-width:900px){
+      .container{grid-template-columns:1fr; padding:12px}
+      .grid{grid-template-columns:1fr}
+      .chart{width:100%}
+    }
+  </style>
+</head>
+<body>
+  <div class="container" role="main">
+    <aside class="sidebar card">
+      <div class="brand">
+        <div class="logo-mark">FT</div>
+        <div>
+          <h3>FinTrust</h3>
+          <p class="muted">Account Overview</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a href="#" onclick="return false">Overview</a>
+        <a href="#" onclick="return false">Accounts</a>
+        <a href="#" onclick="return false">Transfers</a>
+        <a href="#" onclick="return false">Statements</a>
+        <a href="#" onclick="return false">Settings</a>
+      </nav>
+
+      <p class="small-muted">Quick actions</p>
+      <div style="display:flex;gap:10px;margin-top:8px">
+        <button class="btn">Add funds</button>
+        <button class="btn secondary">Withdraw</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="top-row">
+        <div class="card summary" style="flex:1">
+          <div class="topbar">
+            <div style="display:flex;gap:12px;align-items:center">
+              <div style="width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800">FT</div>
+              <div>
+                <div style="font-size:12px;color:var(--muted)">Welcome back</div>
+                <div style="font-weight:700">Matthew Quitlong</div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:12px;align-items:center">
+              <div style="text-align:right">
+                <div style="font-size:12px;color:var(--muted)">Member since</div>
+                <div style="font-weight:700">2024</div>
+              </div>
+              <button class="btn secondary">Profile</button>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px">
+            <div class="balance">
+              <div class="label">Total savings</div>
+              <div class="amount" id="amount">$0</div>
+              <div class="muted">As of <strong id="asof"></strong></div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px">
+              <div class="growth">+7.3% YTD</div>
+              <div class="actions">
+                <button class="btn">Deposit</button>
+                <button class="btn secondary">Move</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card chart">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <div style="font-weight:700">Savings trend</div>
+            <div class="muted" style="font-size:12px">1M</div>
+          </div>
+          <svg class="sparkline" viewBox="0 0 320 56" preserveAspectRatio="none">
+            <polyline id="sparklinePath" points="0,40 40,34 80,28 120,22 160,20 200,16 240,12 280,10 320,8"
+             fill="none" stroke="url(#grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="grad" x1="0" x2="1">
+                <stop offset="0" stop-color="#6fd58a" stop-opacity="1"/>
+                <stop offset="1" stop-color="#0b6b2e" stop-opacity="1"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+      </div>
+
+      <div class="grid">
+        <section class="card list">
+          <h4 style="margin:0 0 8px 0">Accounts & holdings</h4>
+
+          <div class="acct-card">
+            <div>
+              <div style="font-weight:700">Everyday Savings</div>
+              <div class="muted" style="font-size:13px">Account • Ending 0339</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-weight:700" id="acct-amount">$7,974</div>
+              <div class="muted" style="font-size:13px">Available balance</div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;margin-top:12px">
+            <div style="flex:1" class="acct-card">
+              <div class="muted" style="font-size:12px">Cash</div>
+              <div style="font-weight:700">$4,412</div>
+            </div>
+            <div style="flex:1" class="acct-card">
+              <div class="muted" style="font-size:12px">Short-term investments</div>
+              <div style="font-weight:700">$3,562</div>
+            </div>
+          </div>
+
+          <h4 style="margin:14px 0 6px 0">Recent transactions</h4>
+          <div style="overflow:auto;max-height:220px">
+            <table>
+              <thead>
+                <tr><th>Date</th><th>Description</th><th style="text-align:right">Amount</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Nov 28, 2025</td><td>Paycheck deposit</td><td style="text-align:right" class="pos">+ $2,000.00</td></tr>
+                <tr><td>Nov 15, 2025</td><td>Transfer to checking</td><td style="text-align:right" class="neg">- $150.00</td></tr>
+                <tr><td>Oct 30, 2025</td><td>Dividend</td><td style="text-align:right" class="pos">+ $24.76</td></tr>
+                <tr><td>Oct 02, 2025</td><td>Purchase — Money market</td><td style="text-align:right" class="neg">- $200.00</td></tr>
+                <tr><td>Sep 14, 2025</td><td>Deposit</td><td style="text-align:right" class="pos">+ $1,000.00</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="card">
+          <h4 style="margin:0 0 10px 0">Insights</h4>
+
+          <p class="muted" style="margin:0 0 12px 0">
+            Estimated emergency fund: <strong>$7,500</strong>
+          </p>
+
+          <div style="margin-bottom:12px">
+            <div class="muted" style="font-size:12px">Projected 3-month trend</div>
+            <div style="display:flex;gap:8px;margin-top:8px;align-items:end;height:60px">
+              <div style="width:28px;height:36px;background:linear-gradient(180deg,#c8f0d3,#6fd58a);border-radius:6px"></div>
+              <div style="width:28px;height:46px;background:linear-gradient(180deg,#c8f0d3,#6fd58a);border-radius:6px"></div>
+              <div style="width:28px;height:52px;background:linear-gradient(180deg,#c8f0d3,#6fd58a);border-radius:6px"></div>
+            </div>
+          </div>
+
+          <div style="margin-top:6px">
+            <div style="font-weight:700">Savings goal</div>
+            <div class="muted" style="font-size:13px">Vacation fund — target $10,000</div>
+            <div style="height:10px;border-radius:20px;background:#eefaf0;margin-top:8px;overflow:hidden">
+              <div id="progress" style="width:79.74%;height:100%;border-radius:20px;background:linear-gradient(90deg,#6fd58a,#0b6b2e)"></div>
+            </div>
+            <div class="muted" style="font-size:12px;margin-top:8px">79.74% of goal</div>
+          </div>
+
+          <div style="margin-top:12px">
+            <button class="btn">Set recurring transfer</button>
+          </div>
+        </aside>
+      </div>
+
+      <div style="display:flex;gap:12px;align-items:center">
+        <div class="muted" style="font-size:13px">Need a printable page?</div>
+        <button class="btn secondary" onclick="window.print()">Print</button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const target = 7974;
+    const amountEl = document.getElementById('amount');
+    const acctEl = document.getElementById('acct-amount');
+    const asof = new Date();
+    document.getElementById('asof').textContent =
+      asof.toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'});
+
+    function formatUSD(v){
+      return v.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+    }
+
+    let start = 0;
+    const duration = 900;
+    const steps = Math.max(20, Math.floor(duration / 16));
+    const inc = (target - start) / steps;
+    let i = 0;
+    const timer = setInterval(() => {
+      i++;
+      const val = Math.round(start + inc * i);
+      amountEl.textContent = formatUSD(val);
+      acctEl.textContent = formatUSD(val);
+      if(i >= steps){
+        clearInterval(timer);
+        amountEl.textContent = formatUSD(target);
+        acctEl.textContent = formatUSD(target);
+      }
+    }, Math.max(8, Math.floor(duration / steps)));
+
+    const spark = document.getElementById('sparklinePath');
+    function updateSpark(t){
+      const base = [40,34,28,22,20,16,12,10,8];
+      const scaled = base.map(y => y - (t * 6));
+      const pts = scaled.map((y,i)=> `${i*40},${y}`).join(' ');
+      spark.setAttribute('points', pts);
+    }
+    updateSpark(0.6);
+  </script>
+</body>
+</html>
